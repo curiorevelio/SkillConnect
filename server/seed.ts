@@ -2,7 +2,6 @@
 import { db, pool } from "./db";
 import { users, expertProfiles, services } from "@shared/schema";
 import bcrypt from "bcryptjs";
-import { sql } from "drizzle-orm";
 
 const dummyExperts = [
   {
@@ -468,13 +467,6 @@ async function seedDatabase() {
   console.log("Starting database seeding...");
   
   try {
-    // Clear existing data to avoid conflicts
-    console.log("Clearing existing data...");
-    await db.delete(services);
-    await db.delete(expertProfiles);
-    await db.delete(users);
-    console.log("Existing data cleared.");
-    
     for (const expertData of dummyExperts) {
       // Hash password
       const hashedPassword = await bcrypt.hash(expertData.user.password, 10);
