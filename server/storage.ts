@@ -6,7 +6,8 @@ import {
   reviews,
   seekerGoals,
   type User,
-  type UpsertUser,
+  type RegisterUser,
+  type UpdateUser,
   type ExpertProfile,
   type InsertExpertProfile,
   type Service,
@@ -20,11 +21,15 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, avg, count, sql } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export interface IStorage {
-  // User operations (mandatory for Replit Auth)
+  // User operations
   getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: RegisterUser): Promise<User>;
+  updateUser(id: string, updates: UpdateUser): Promise<User>;
+  verifyPassword(password: string, hash: string): Promise<boolean>;
   
   // Expert operations
   createExpertProfile(profile: InsertExpertProfile): Promise<ExpertProfile>;
@@ -77,19 +82,34 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(userData: RegisterUser): Promise<User> {
+    const hashedPassword = await bcrypt.hash(userData.password, 12);
     const [user] = await db
       .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
+      .values({
+        ...userData,
+        password: hashedPassword,
       })
       .returning();
     return user;
+  }
+
+  async updateUser(id: string, updates: UpdateUser): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async verifyPassword(password: string, hash: string): Promise<boolean> {
+    return await bcrypt.compare(password, hash);
   }
 
   // Expert operations

@@ -45,7 +45,7 @@ const features = [
 
 export default function Landing() {
   const handleGetStarted = () => {
-    window.location.href = "/api/login";
+    window.location.href = "/register";
   };
 
   return (

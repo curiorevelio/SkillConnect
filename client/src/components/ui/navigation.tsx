@@ -10,17 +10,15 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { removeToken } from "@/lib/authUtils";
 
 export function Navigation() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const { data: userProfile } = useQuery({
-    queryKey: ["/api/auth/user"],
-    enabled: isAuthenticated,
-  });
+  const queryClient = useQueryClient();
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -28,15 +26,32 @@ export function Navigation() {
   ];
 
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    window.location.href = "/login";
   };
 
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/auth/logout");
+    },
+    onSuccess: () => {
+      removeToken();
+      queryClient.clear();
+      window.location.href = "/";
+    },
+    onError: () => {
+      // Even if logout fails on server, clear local storage
+      removeToken();
+      queryClient.clear();
+      window.location.href = "/";
+    },
+  });
+
   const handleLogout = () => {
-    window.location.href = "/api/logout";
+    logoutMutation.mutate();
   };
 
   const getDashboardUrl = () => {
-    return userProfile?.userType === "expert" ? "/dashboard/expert" : "/dashboard/seeker";
+    return user?.userType === "expert" ? "/dashboard/expert" : "/dashboard/seeker";
   };
 
   return (

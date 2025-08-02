@@ -1,8 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, generateToken } from "./auth";
 import { 
+  registerUserSchema,
+  loginUserSchema,
   insertExpertProfileSchema,
   insertServiceSchema,
   insertBookingSchema,
@@ -13,14 +15,72 @@ import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
-  await setupAuth(app);
+  setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.post('/api/auth/register', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      const userData = registerUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+
+      const user = await storage.createUser(userData);
+      const token = generateToken(user.id);
+      
+      req.session!.token = token;
+      
+      // Return user without password
+      const { password, ...userWithoutPassword } = user;
+      res.json({ user: userWithoutPassword, token });
+    } catch (error) {
+      console.error("Error registering user:", error);
+      res.status(400).json({ message: "Registration failed" });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const loginData = loginUserSchema.parse(req.body);
+      
+      const user = await storage.getUserByEmail(loginData.email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const isValid = await storage.verifyPassword(loginData.password, user.password);
+      if (!isValid) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const token = generateToken(user.id);
+      req.session!.token = token;
+      
+      // Return user without password
+      const { password, ...userWithoutPassword } = user;
+      res.json({ user: userWithoutPassword, token });
+    } catch (error) {
+      console.error("Error logging in user:", error);
+      res.status(400).json({ message: "Login failed" });
+    }
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    req.session?.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Could not log out" });
+      }
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
+  app.get('/api/auth/user', isAuthenticated, async (req, res) => {
+    try {
+      const { password, ...userWithoutPassword } = req.user;
+      res.json(userWithoutPassword);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -28,9 +88,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Expert Profile Routes
-  app.post('/api/expert/profile', isAuthenticated, async (req: any, res) => {
+  app.post('/api/expert/profile', isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const profileData = insertExpertProfileSchema.parse({
         ...req.body,
         userId,
@@ -39,14 +99,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profile = await storage.createExpertProfile(profileData);
       
       // Update user type to expert
-      await storage.upsertUser({
-        id: userId,
-        email: req.user.claims.email,
-        firstName: req.user.claims.first_name,
-        lastName: req.user.claims.last_name,
-        profileImageUrl: req.user.claims.profile_image_url,
-        userType: "expert",
-      });
+      await storage.updateUser(userId, { userType: "expert" });
       
       res.json(profile);
     } catch (error) {
@@ -55,9 +108,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/expert/profile', isAuthenticated, async (req: any, res) => {
+  app.get('/api/expert/profile', isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const profile = await storage.getExpertProfile(userId);
       res.json(profile);
     } catch (error) {
@@ -66,9 +119,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/expert/profile', isAuthenticated, async (req: any, res) => {
+  app.put('/api/expert/profile', isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const profile = await storage.getExpertProfile(userId);
       
       if (!profile) {
@@ -115,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Services Routes
   app.post('/api/expert/services', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const expertProfile = await storage.getExpertProfile(userId);
       
       if (!expertProfile) {
@@ -137,7 +190,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/expert/services', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const expertProfile = await storage.getExpertProfile(userId);
       
       if (!expertProfile) {
@@ -166,7 +219,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Booking Routes
   app.post('/api/bookings', isAuthenticated, async (req: any, res) => {
     try {
-      const seekerId = req.user.claims.sub;
+      const seekerId = req.user.id;
       const bookingData = insertBookingSchema.parse({
         ...req.body,
         seekerId,
@@ -183,7 +236,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/seeker/bookings', isAuthenticated, async (req: any, res) => {
     try {
-      const seekerId = req.user.claims.sub;
+      const seekerId = req.user.id;
       const bookings = await storage.getBookingsBySeeker(seekerId);
       res.json(bookings);
     } catch (error) {
@@ -194,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/expert/bookings', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const expertProfile = await storage.getExpertProfile(userId);
       
       if (!expertProfile) {
@@ -229,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Reviews Routes
   app.post('/api/reviews', isAuthenticated, async (req: any, res) => {
     try {
-      const seekerId = req.user.claims.sub;
+      const seekerId = req.user.id;
       const reviewData = insertReviewSchema.parse({
         ...req.body,
         seekerId,
@@ -257,7 +310,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Goals Routes
   app.post('/api/seeker/goals', isAuthenticated, async (req: any, res) => {
     try {
-      const seekerId = req.user.claims.sub;
+      const seekerId = req.user.id;
       const goalData = insertSeekerGoalSchema.parse({
         ...req.body,
         seekerId,
@@ -273,7 +326,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/seeker/goals', isAuthenticated, async (req: any, res) => {
     try {
-      const seekerId = req.user.claims.sub;
+      const seekerId = req.user.id;
       const goals = await storage.getSeekerGoals(seekerId);
       res.json(goals);
     } catch (error) {
@@ -298,7 +351,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Stats Routes
   app.get('/api/seeker/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const seekerId = req.user.claims.sub;
+      const seekerId = req.user.id;
       const stats = await storage.getSeekerStats(seekerId);
       res.json(stats);
     } catch (error) {
@@ -309,7 +362,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/expert/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const expertProfile = await storage.getExpertProfile(userId);
       
       if (!expertProfile) {
