@@ -34,18 +34,18 @@ export default function BrowseExperts() {
         if (!hasCategory) return false;
       }
 
-      // Experience filter (based on review count as proxy)
+      // Experience filter (based on years of experience)
       if (filters.experience !== "Any Level") {
-        const reviewCount = expert.reviewCount || 0;
+        const yearsOfExperience = expert.yearsOfExperience || 0;
         switch (filters.experience) {
           case "5+ Years":
-            if (reviewCount < 10) return false;
+            if (yearsOfExperience < 5) return false;
             break;
           case "10+ Years":
-            if (reviewCount < 25) return false;
+            if (yearsOfExperience < 10) return false;
             break;
           case "15+ Years":
-            if (reviewCount < 50) return false;
+            if (yearsOfExperience < 15) return false;
             break;
         }
       }

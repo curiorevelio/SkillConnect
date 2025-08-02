@@ -19,6 +19,7 @@ const dummyExperts = [
       hourlyRate: "85.00",
       skills: ["React", "Node.js", "TypeScript", "AWS", "Docker", "GraphQL"],
       experience: "Led development teams at Google and Spotify. Built systems serving millions of users.",
+      yearsOfExperience: 8,
       isActive: true
     },
     services: [
@@ -41,6 +42,7 @@ const dummyExperts = [
       hourlyRate: "95.00",
       skills: ["Python", "TensorFlow", "PyTorch", "SQL", "Statistics", "Deep Learning"],
       experience: "Former ML researcher at Stanford. Published 15+ papers in top-tier conferences.",
+      yearsOfExperience: 12,
       isActive: true
     },
     services: [
@@ -63,6 +65,7 @@ const dummyExperts = [
       hourlyRate: "75.00",
       skills: ["Figma", "Sketch", "Prototyping", "User Research", "Design Systems", "Accessibility"],
       experience: "Led design for iOS apps with 10M+ downloads. Expert in accessibility and inclusive design.",
+      yearsOfExperience: 6,
       isActive: true
     },
     services: [
@@ -85,6 +88,7 @@ const dummyExperts = [
       hourlyRate: "110.00",
       skills: ["Kubernetes", "AWS", "Terraform", "CI/CD", "Monitoring", "Security"],
       experience: "Principal DevOps Engineer at Netflix. Managed infrastructure for global streaming platform.",
+      yearsOfExperience: 15,
       isActive: true
     },
     services: [
@@ -107,6 +111,7 @@ const dummyExperts = [
       hourlyRate: "125.00",
       skills: ["Product Strategy", "Roadmapping", "Analytics", "A/B Testing", "Stakeholder Management", "OKRs"],
       experience: "Launched 5+ major product initiatives. Led teams of 50+ engineers and designers.",
+      yearsOfExperience: 11,
       isActive: true
     },
     services: [
@@ -129,6 +134,7 @@ const dummyExperts = [
       hourlyRate: "140.00",
       skills: ["Penetration Testing", "Network Security", "Incident Response", "Risk Assessment", "Compliance", "Forensics"],
       experience: "10+ years in cybersecurity. Led security audits for major financial institutions.",
+      yearsOfExperience: 13,
       isActive: true
     },
     services: [
@@ -151,6 +157,7 @@ const dummyExperts = [
       hourlyRate: "90.00",
       skills: ["Swift", "Kotlin", "React Native", "Flutter", "App Store Optimization", "Mobile UX"],
       experience: "Senior iOS developer at Instagram. Expert in performance optimization and App Store success.",
+      yearsOfExperience: 9,
       isActive: true
     },
     services: [
@@ -173,6 +180,7 @@ const dummyExperts = [
       hourlyRate: "150.00",
       skills: ["Solidity", "Ethereum", "Web3.js", "DeFi", "Smart Contracts", "Layer 2"],
       experience: "Built DeFi protocols managing $100M+ TVL. Core contributor to major Web3 projects.",
+      yearsOfExperience: 7,
       isActive: true
     },
     services: [
@@ -195,6 +203,7 @@ const dummyExperts = [
       hourlyRate: "80.00",
       skills: ["SEO", "Google Ads", "Facebook Ads", "Analytics", "Conversion Optimization", "Email Marketing"],
       experience: "Grew 3 startups to $10M+ ARR. Former Growth Lead at Dropbox.",
+      yearsOfExperience: 14,
       isActive: true
     },
     services: [
@@ -217,6 +226,7 @@ const dummyExperts = [
       hourlyRate: "100.00",
       skills: ["PostgreSQL", "MongoDB", "Redis", "Query Optimization", "Database Design", "Sharding"],
       experience: "Database architect at Uber. Designed systems handling 100M+ rides per day.",
+      yearsOfExperience: 16,
       isActive: true
     },
     services: [
@@ -239,6 +249,7 @@ const dummyExperts = [
       hourlyRate: "65.00",
       skills: ["Technical Writing", "API Documentation", "Developer Relations", "Content Strategy", "Information Architecture"],
       experience: "Documentation lead at Stripe. Created award-winning developer resources.",
+      yearsOfExperience: 7,
       isActive: true
     },
     services: [
@@ -261,6 +272,7 @@ const dummyExperts = [
       hourlyRate: "70.00",
       skills: ["Unity", "C#", "Game Design", "3D Modeling", "Animation", "Mobile Gaming"],
       experience: "Senior developer at EA Games. Expert in multiplayer systems and mobile optimization.",
+      yearsOfExperience: 10,
       isActive: true
     },
     services: [
@@ -283,6 +295,7 @@ const dummyExperts = [
       hourlyRate: "75.00",
       skills: ["Shopify", "WooCommerce", "Liquid", "E-commerce Analytics", "Conversion Optimization", "Payment Systems"],
       experience: "Built custom e-commerce solutions for Fortune 500 brands. Expert in store optimization.",
+      yearsOfExperience: 5,
       isActive: true
     },
     services: [
@@ -305,6 +318,7 @@ const dummyExperts = [
       hourlyRate: "85.00",
       skills: ["Selenium", "Cypress", "Jest", "Test Strategy", "CI/CD Testing", "Performance Testing"],
       experience: "QA Lead at Microsoft. Designed testing frameworks used by thousands of developers.",
+      yearsOfExperience: 12,
       isActive: true
     },
     services: [
@@ -327,6 +341,7 @@ const dummyExperts = [
       hourlyRate: "160.00",
       skills: ["Computer Vision", "NLP", "TensorFlow", "PyTorch", "Research", "Model Deployment"],
       experience: "Principal AI Scientist at OpenAI. Published research in top AI conferences.",
+      yearsOfExperience: 18,
       isActive: true
     },
     services: [
@@ -349,6 +364,7 @@ const dummyExperts = [
       hourlyRate: "200.00",
       skills: ["Business Strategy", "Fundraising", "Operations", "Team Building", "Market Analysis", "Pitch Decks"],
       experience: "Founded and sold 3 startups. Raised $50M+ in venture funding.",
+      yearsOfExperience: 22,
       isActive: true
     },
     services: [
@@ -371,6 +387,7 @@ const dummyExperts = [
       hourlyRate: "60.00",
       skills: ["Content Strategy", "Social Media", "Video Production", "Influencer Marketing", "Brand Building", "Analytics"],
       experience: "Grew social media accounts to 5M+ followers. Content strategy consultant for major brands.",
+      yearsOfExperience: 4,
       isActive: true
     },
     services: [
@@ -393,6 +410,7 @@ const dummyExperts = [
       hourlyRate: "130.00",
       skills: ["Microservices", "System Design", "Event-Driven Architecture", "API Design", "Scalability", "Performance"],
       experience: "Principal Engineer at Amazon. Architected systems handling Black Friday traffic.",
+      yearsOfExperience: 19,
       isActive: true
     },
     services: [
@@ -415,6 +433,7 @@ const dummyExperts = [
       hourlyRate: "180.00",
       skills: ["Engineering Management", "Team Leadership", "Technical Strategy", "Hiring", "Performance Management", "Culture"],
       experience: "VP Engineering at Slack. Scaled engineering from 20 to 200+ people.",
+      yearsOfExperience: 25,
       isActive: true
     },
     services: [
@@ -437,6 +456,7 @@ const dummyExperts = [
       hourlyRate: "50.00",
       skills: ["Testing"],
       experience: "Used for testing inactive profiles.",
+      yearsOfExperience: 2,
       isActive: false
     },
     services: []

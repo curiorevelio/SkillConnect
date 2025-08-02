@@ -46,6 +46,7 @@ export const expertProfiles = pgTable("expert_profiles", {
   hourlyRate: decimal("hourly_rate", { precision: 10, scale: 2 }).notNull(),
   skills: text("skills").array(),
   experience: text("experience"),
+  yearsOfExperience: integer("years_of_experience"),
   totalSessions: integer("total_sessions").default(0),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
   reviewCount: integer("review_count").default(0),
